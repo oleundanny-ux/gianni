@@ -1,0 +1,40 @@
+// Cloudflare Worker entry point for GIANNI Portal
+// This wraps the Express app for Cloudflare Workers
+
+import { Hono } from 'hono';
+
+const app = new Hono();
+
+// Serve static files from KV or R2
+app.get('/', (c) => c.redirect('/index.html'));
+
+// Health check
+app.get('/health', (c) => c.json({ status: 'ok' }));
+
+// API routes (mock for demo)
+app.get('/api/me', (c) => {
+  return c.json({
+    id: '123456789',
+    username: 'DemoUser',
+    avatar: null,
+    isAdmin: true,
+    stats: { gamesPlayed: 12, musicHours: 48, xpPoints: 2400, serversAdded: 3, level: 5, xpProgress: 65 }
+  });
+});
+
+app.get('/api/leaderboard', (c) => {
+  return c.json([
+    { rank: 1, username: 'TopPlayer', xp: 5000, level: 30, trend: 'up' },
+    { rank: 2, username: 'GamingPro', xp: 4200, level: 27, trend: 'up' },
+    { rank: 3, username: 'MusicMaster', xp: 3800, level: 24, trend: 'down' },
+  ]);
+});
+
+app.get('/api/servers', (c) => {
+  return c.json([
+    { id: '1', name: 'Gaming Community Alpha', members: 1247, rating: 4.5, category: 'Gaming', active: true, description: 'Premier gaming community' },
+    { id: '2', name: 'Music Lovers Hub', members: 892, rating: 4.2, category: 'Music', active: true, description: 'Share and discover music' },
+  ]);
+});
+
+export default app;
